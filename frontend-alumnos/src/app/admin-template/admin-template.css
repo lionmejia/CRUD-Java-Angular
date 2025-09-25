@@ -1,0 +1,118 @@
+.admin-container {
+  display: flex;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+/* Barra lateral normal */
+.barralateral {
+  width: 220px;
+  background: #1e293b;
+  color: white;
+  padding: 20px;
+  transition: all 0.3s ease; /* animación suave */
+  overflow: hidden; /* evita que se vea el contenido al esconderse */
+}
+
+/* Barra lateral colapsada → desaparece */
+.barralateral.collapsed {
+  width: 0;
+  padding: 0;
+}
+
+/* Opcional: que el texto/logo no se vea cuando está colapsado */
+.barralateral.collapsed .logo,
+.barralateral.collapsed nav {
+  display: none;
+}
+
+.barralateral .logo {
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+}
+
+.barralateral nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+.barralateral nav ul li {
+  margin: 15px 0;
+}
+
+.barralateral nav ul li button {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.li-btn {
+  background-color: #f0f0f0;
+  border: none;
+  padding: 10px 15px;
+  margin: 5px 0;
+  width: 100%;
+  text-align: left;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.li-btn:hover {
+  background-color: #a9bbd6;
+}
+
+.barralateral nav ul li a.active,
+.barralateral nav ul li a:hover {
+  color: #38bdf8;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ecf0f1;
+  padding: 10px 15px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px; /* espacio entre el botón y el texto */
+}
+
+/* Botón menú */
+.menu-btn {
+  background: none;
+  border: none;
+  color: #2c3e50;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 5px;
+}
+
+/* Botón cerrar sesión */
+.logout-btn {
+  background: #e74c3c;
+  border: none;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.logout-btn:hover {
+  background: #c0392b;
+}
+
+.content {
+  padding: 20px;
+  flex: 1;
+  background: #f1f5f9;
+}

@@ -1,0 +1,127 @@
+<h2 class="titulo">📚 Gestión de Materias</h2>
+
+<!-- Formulario de alta / edición -->
+<div class="form-container" *ngIf="isAdmin()">
+  <form class="form-materia">
+    <div class="form-group" x>
+      <label for="nombre">Nombre de la Materia:</label>
+      <input
+        id="nombre"
+        type="text"
+        placeholder="Ingrese el nombre"
+        [(ngModel)]="materia.nombre"
+        name="nombre"
+        required
+      />
+    </div>
+
+    <div class="form-group" *ngIf="isAdmin()">
+      <label for="profesorId">ID Profesor:</label>
+      <input
+        id="profesorId"
+        type="number"
+        placeholder="Ingrese ID del profesor"
+        [(ngModel)]="profesorIdInput"
+        name="profesorId"
+      />
+    </div>
+
+    <div class="form-buttons" *ngIf="isAdmin()">
+      <!-- Si hay id → mostramos botón de actualizar -->
+      <button
+        *ngIf="materia.id"
+        type="button"
+        class="btn-modificar"
+        (click)="modificarMateria()"
+      >
+        🔄 Modificar
+      </button>
+
+      <!-- Si no hay id → mostramos botón de agregar -->
+      <button
+        *ngIf="!materia.id"
+        type="button"
+        class="btn-agregar"
+        (click)="agregarMateria()"
+      >
+        ➕ Agregar
+      </button>
+
+      <button type="button" class="btn-cancelar" (click)="resetForm()">
+        Cancelar
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Buscador -->
+<div class="form-busqueda">
+  <input
+    type="text"
+    placeholder="Buscar materia por nombre"
+    [(ngModel)]="busquedaNombre"
+    name="busquedaNombre"
+  />
+  <button type="button" class="btn-buscar" (click)="buscarMaterias()">
+    🔍 Buscar
+  </button>
+  <button type="button" class="btn-reset" (click)="cargarMaterias()">
+    ↺ Reset
+  </button>
+</div>
+
+<!-- Lista de materias -->
+<div class="lista-materias">
+  <h3>Materias existentes:</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Nombre Profesor</th>
+        <th>ID Profesor</th>
+        <th *ngIf="isAdmin()">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let m of materias">
+        <td>{{ m.id }}</td>
+
+        <!-- Edición en línea solo para ADMIN -->
+        <ng-container *ngIf="editando?.id === m.id && isAdmin(); else verFila">
+          <td><input [(ngModel)]="editando!.nombre" /></td>
+          <td *ngIf="m.profesor">
+            {{ m.profesor.nombre }} {{ m.profesor.apellido }}
+          </td>
+          <td><input type="number" [(ngModel)]="editando!.profesor!.id" /></td>
+          <td>
+            <button class="btn-guardar" (click)="guardarEdicion()">
+              💾 Guardar
+            </button>
+            <button class="btn-cancelar" (click)="cancelarEdicion()">
+              ❌ Cancelar
+            </button>
+          </td>
+        </ng-container>
+
+        <!-- Si NO está en edición -->
+        <ng-template #verFila>
+          <td>{{ m.nombre }}</td>
+          <td *ngIf="m.profesor">
+            {{ m.profesor.nombre }} {{ m.profesor.apellido }}
+          </td>
+          <td>{{ m.profesor?.id || "—" }}</td>
+          <td *ngIf="!m.profesor">Sin profesor</td>
+          <td *ngIf="isAdmin()">
+            <button class="btn-editar" (click)="activarEdicion(m)">
+              ✏️ Editar
+            </button>
+            <button class="btn-eliminar" (click)="eliminarMateria(m.id)">
+              🗑️ Eliminar
+            </button>
+          </td>
+        </ng-template>
+      </tr>
+    </tbody>
+  </table>
+</div>

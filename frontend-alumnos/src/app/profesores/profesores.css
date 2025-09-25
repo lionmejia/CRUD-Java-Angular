@@ -1,0 +1,166 @@
+/* ======= Estilos generales ======= */
+h2 {
+  text-align: center;
+  color: #2c3e50;
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+/* ======= Formulario de alta ======= */
+.form-alta {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.form-alta input {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  width: 200px;
+}
+
+.form-alta button {
+  background-color: #27ae60;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.form-alta button:hover {
+  background-color: #219150;
+}
+
+/* ======= Buscador ======= */
+.buscador {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.buscador input {
+  padding: 8px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  width: 220px;
+}
+
+.buscador button {
+  background-color: #2980b9;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.buscador button:hover {
+  background-color: #21618c;
+}
+
+/* ======= Mensajes ======= */
+p {
+  text-align: center;
+  font-size: 14px;
+}
+
+p[style*="color: red"] {
+  margin-top: 5px;
+  font-weight: bold;
+}
+
+p[style*="color: gray"] {
+  margin-top: 10px;
+}
+
+/* ======= Tabla ======= */
+.tabla-profesores {
+  width: 90%;
+  margin: 0 auto;
+  border-collapse: collapse;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.tabla-profesores th,
+.tabla-profesores td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+
+.tabla-profesores th {
+  background-color: #34495e;
+  color: white;
+}
+
+.tabla-profesores tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.tabla-profesores tr:hover {
+  background-color: #ecf0f1;
+}
+
+/* ======= Botones de acciones ======= */
+.tabla-profesores button {
+  margin: 2px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+/* Botón editar */
+.tabla-profesores button:nth-child(1) {
+  background-color: #f39c12;
+  color: white;
+}
+
+.tabla-profesores button:nth-child(1):hover {
+  background-color: #d68910;
+}
+
+/* Botón eliminar */
+.tabla-profesores button:nth-child(2) {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.tabla-profesores button:nth-child(2):hover {
+  background-color: #c0392b;
+}
+
+/* Botón guardar */
+.tabla-profesores button:has(> span:contains("💾")) {
+  background-color: #27ae60;
+  color: white;
+}
+
+.tabla-profesores button:has(> span:contains("💾")):hover {
+  background-color: #219150;
+}
+
+/* Botón cancelar */
+.tabla-profesores button:has(> span:contains("❌")) {
+  background-color: #7f8c8d;
+  color: white;
+}
+
+.tabla-profesores button:has(> span:contains("❌")):hover {
+  background-color: #626e70;
+}
+
+.error-msg {
+  color: red;
+  font-weight: bold;
+  margin-top: 8px;
+}

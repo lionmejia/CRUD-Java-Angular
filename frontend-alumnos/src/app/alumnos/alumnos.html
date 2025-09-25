@@ -1,0 +1,205 @@
+<div class="container">
+  <!-- 🔹 Acciones arriba de la tabla -->
+  <div *ngIf="isAdmin" class="acciones-tabla">
+    <h2 class="acciones-titulo">Acciones</h2>
+
+    <div class="acciones-botones">
+      <button (click)="seleccionarAlumnoEditar()" class="btn btn-warning">
+        Editar Alumno
+      </button>
+
+      <button (click)="seleccionarAlumnoEliminar()" class="btn btn-danger">
+        Eliminar Alumno
+      </button>
+
+      <button (click)="toggleFormulario()" class="btn btn-primary">
+        {{ mostrarFormulario ? "Cancelar" : "Agregar Alumno" }}
+      </button>
+
+      <!-- 🔹 Buscar Alumno -->
+      <button
+        *ngIf="!mostrarBusqueda"
+        (click)="mostrarBusqueda = true"
+        class="btn btn-info"
+        type="button"
+      >
+        Buscar por Legajo
+      </button>
+
+      <!-- cuando mostrarBusqueda === true mostramos input + botones Buscar y Cancelar -->
+      <div *ngIf="mostrarBusqueda" class="busqueda-container">
+        <input
+          type="number"
+          [(ngModel)]="legajoBusqueda"
+          name="legajoBusqueda"
+          placeholder="Ingrese legajo"
+          class="form-control-input"
+        />
+        <button
+          type="button"
+          (click)="buscarAlumnoPorLegajo()"
+          class="btn btn-success"
+        >
+          Buscar
+        </button>
+        <button
+          type="button"
+          (click)="cancelarBusqueda()"
+          class="btn btn-secondary"
+        >
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔹 Resultados de búsqueda -->
+  <div *ngIf="alumnoEncontrado" class="resultado-busqueda">
+    <h3>Resultado de la búsqueda</h3>
+    <p><strong>Legajo:</strong> {{ alumnoEncontrado.legajo }}</p>
+    <p><strong>Nombre:</strong> {{ alumnoEncontrado.nombre }}</p>
+    <p><strong>Nota 1:</strong> {{ alumnoEncontrado.nota1 }}</p>
+    <p><strong>Nota 2:</strong> {{ alumnoEncontrado.nota2 }}</p>
+    <p>
+      <strong>Estado:</strong>
+      <span
+        [ngClass]="
+          (alumnoEncontrado.nota1 + alumnoEncontrado.nota2) / 2 >= 6
+            ? 'estado-aprobado'
+            : 'estado-desaprobado'
+        "
+      >
+        {{
+          (alumnoEncontrado.nota1 + alumnoEncontrado.nota2) / 2 >= 6
+            ? "Aprobado"
+            : "Desaprobado"
+        }}
+      </span>
+    </p>
+  </div>
+
+  <p *ngIf="mensajeError" class="error">{{ mensajeError }}</p>
+
+  <!-- 🔹 Formulario de creación -->
+  <div *ngIf="mostrarFormulario" class="form-container">
+    <h3>Nuevo Alumno</h3>
+    <form (ngSubmit)="agregarAlumno()">
+      <label>Legajo:</label>
+      <input
+        type="number"
+        [(ngModel)]="nuevoAlumno.legajo"
+        name="legajo"
+        required
+      />
+
+      <label>Nombre:</label>
+      <input
+        type="text"
+        [(ngModel)]="nuevoAlumno.nombre"
+        name="nombre"
+        required
+      />
+
+      <label>Nota 1:</label>
+      <input
+        type="number"
+        [(ngModel)]="nuevoAlumno.nota1"
+        name="nota1"
+        min="0"
+        max="10"
+        required
+      />
+
+      <label>Nota 2:</label>
+      <input
+        type="number"
+        [(ngModel)]="nuevoAlumno.nota2"
+        name="nota2"
+        min="0"
+        max="10"
+        required
+      />
+
+      <button type="submit" class="btn btn-success">Guardar</button>
+    </form>
+  </div>
+
+  <!-- 🔹 Formulario de edición -->
+  <div *ngIf="mostrarEditar" class="form-container">
+    <h3>Editar Alumno</h3>
+    <form (ngSubmit)="guardarEdicion()">
+      <label>Legajo:</label>
+      <input
+        type="number"
+        [(ngModel)]="nuevoAlumno.legajo"
+        name="legajo"
+        readonly
+      />
+
+      <label>Nombre:</label>
+      <input
+        type="text"
+        [(ngModel)]="nuevoAlumno.nombre"
+        name="nombre"
+        required
+      />
+
+      <label>Nota 1:</label>
+      <input
+        type="number"
+        [(ngModel)]="nuevoAlumno.nota1"
+        name="nota1"
+        required
+      />
+
+      <label>Nota 2:</label>
+      <input
+        type="number"
+        [(ngModel)]="nuevoAlumno.nota2"
+        name="nota2"
+        required
+      />
+
+      <button type="submit" class="btn btn-success">Guardar Cambios</button>
+    </form>
+  </div>
+
+  <!-- 🔹 Tabla de alumnos -->
+  <h2>Listado de Alumnos</h2>
+  <table class="tabla-alumnos">
+    <thead>
+      <tr>
+        <th>Legajo</th>
+        <th>Nombre</th>
+        <th>Nota 1</th>
+        <th>Nota 2</th>
+        <th>Promedio</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let alumno of alumnos">
+        <td>{{ alumno.legajo }}</td>
+        <td>{{ alumno.nombre }}</td>
+        <td>{{ alumno.nota1 }}</td>
+        <td>{{ alumno.nota2 }}</td>
+        <td>{{ (alumno.nota1 + alumno.nota2) / 2 | number : "1.1-1" }}</td>
+        <td>
+          <span
+            [ngClass]="
+              (alumno.nota1 + alumno.nota2) / 2 >= 6
+                ? 'estado-aprobado'
+                : 'estado-desaprobado'
+            "
+          >
+            {{
+              (alumno.nota1 + alumno.nota2) / 2 >= 6
+                ? "Aprobado"
+                : "Desaprobado"
+            }}
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

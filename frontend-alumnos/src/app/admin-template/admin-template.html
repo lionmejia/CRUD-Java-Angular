@@ -1,0 +1,93 @@
+<div class="admin-container">
+  <!-- Barra lateral -->
+  <aside class="barralateral" [class.collapsed]="menuColapsado">
+    <h2 class="logo">{{ rol === "ADMIN" ? "Administrador" : "Alumno" }}</h2>
+    <nav>
+      <ul>
+        <!-- Dashboard: lo ven todos -->
+        <li>
+          <button
+            class="li-btn"
+            routerLink="/admin/dashboard"
+            routerLinkActive="active"
+          >
+            📊 Dashboard
+          </button>
+        </li>
+
+        <!-- Alumnos: Admin y Alumnos -->
+        <li *ngIf="isAdmin() || isAlumno()">
+          <button
+            class="li-btn"
+            routerLink="/admin/alumnos"
+            routerLinkActive="active"
+          >
+            👤 Alumnos
+          </button>
+        </li>
+
+        <!-- Profesores: Admin y Alumno -->
+        <li *ngIf="isAdmin() || isAlumno()">
+          <button
+            class="li-btn"
+            routerLink="/admin/profesores"
+            routerLinkActive="active"
+          >
+            👨‍🏫 Profesores
+          </button>
+        </li>
+
+        <!-- Materias: Admin y Alumno -->
+        <li *ngIf="isAdmin() || isAlumno()">
+          <button
+            class="li-btn"
+            routerLink="/admin/materias"
+            routerLinkActive="active"
+          >
+            📚 Materias
+          </button>
+        </li>
+
+        <!-- Cursos: Admin y Alumno
+        <li *ngIf="isAdmin() || isAlumno()">
+          <button
+            class="li-btn"
+            routerLink="/admin/cursos"
+            routerLinkActive="active"
+          >
+            📑 Cursos
+          </button>
+        </li> -->
+
+        <!-- Usuarios: solo Admin
+        <li *ngIf="isAdmin()">
+          <button
+            class="li-btn"
+            routerLink="/admin/usuarios"
+            routerLinkActive="active"
+          >
+            🔑 Usuarios
+          </button>
+        </li> -->
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <header class="header">
+      <div class="header-left">
+        <button class="menu-btn" (click)="toggleMenu()">☰</button>
+        <span
+          >Bienvenido, {{ rol === "ADMIN" ? "Administrador" : "Alumno" }}</span
+        >
+      </div>
+
+      <button (click)="logout()" class="logout-btn">Cerrar sesión</button>
+    </header>
+
+    <section class="content">
+      <router-outlet></router-outlet>
+    </section>
+  </div>
+</div>

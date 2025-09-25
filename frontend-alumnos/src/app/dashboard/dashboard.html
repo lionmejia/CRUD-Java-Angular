@@ -1,0 +1,16 @@
+<div class="dashboard-container">
+  <!-- Título del panel -->
+  <h1 class="dashboard-title">📊 Panel de Control</h1>
+
+  <!-- Grid de tarjetas -->
+  <div class="cards-grid">
+    <!-- Usamos ng-container para aplicar *ngIf -->
+    <ng-container *ngFor="let card of cards">
+      <div class="card" *ngIf="card.show">
+        <h2>{{ card.icon }} {{ card.title }}</h2>
+        <p class="number">{{ card.number }}</p>
+        <p class="desc">{{ card.desc }}</p>
+      </div>
+    </ng-container>
+  </div>
+</div>
