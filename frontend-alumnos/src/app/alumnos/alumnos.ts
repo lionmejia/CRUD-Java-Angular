@@ -19,6 +19,7 @@ import { FormsModule } from '@angular/forms';
 export class Alumnos implements OnInit {
   alumnos: Alumno[] = [];
   isAdmin: boolean = false; // bandera para mostrar botones solo a Admin
+  rol: string | null = null;
   // 🔹 Para controlar si mostramos el formulario
   mostrarFormulario = false;
   // 🔹 Controlar formularios
@@ -28,6 +29,10 @@ export class Alumnos implements OnInit {
 
   // Alumno en blanco para el formulario
   nuevoAlumno: Alumno = { legajo: 0, nombre: '', nota1: 0, nota2: 0 };
+
+  isAlumno(): boolean {
+    return this.rol === 'ALUMNO';
+  }
 
   constructor(
     private alumnoService: AlumnoService,
@@ -85,6 +90,13 @@ export class Alumnos implements OnInit {
 
   // 🔹 Paso 1: preguntar por legajo
   seleccionarAlumnoEditar() {
+    // Si el formulario ya está visible, al volver a hacer click lo cerramos
+    if (this.mostrarEditar) {
+      this.mostrarEditar = false;
+      return;
+    }
+
+    // Si no está visible, pedimos el legajo
     const legajoStr = prompt("Ingrese el legajo del alumno que desea editar:");
     if (!legajoStr) return;
 
@@ -92,13 +104,13 @@ export class Alumnos implements OnInit {
     const alumno = this.alumnos.find(a => a.legajo === legajo);
 
     if (alumno) {
-      // Copiamos los datos al objeto temporal
       this.nuevoAlumno = { ...alumno };
       this.mostrarEditar = true;
     } else {
       alert("No se encontró un alumno con ese legajo.");
     }
   }
+
 
   // 🔹 Paso 2: enviar actualización al backend
   guardarEdicion() {

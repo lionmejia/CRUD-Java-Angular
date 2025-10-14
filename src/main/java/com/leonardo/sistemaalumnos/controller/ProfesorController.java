@@ -9,6 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 @RestController
@@ -36,12 +38,25 @@ public class ProfesorController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    // Buscar materia por nombre (ADMIN y ALUMNO)
+    @PreAuthorize("hasAnyAuthority('ADMIN','ALUMNO')")
+    @GetMapping("/apellido/{apellido}")
+    public List<Profesor> buscarPorApellido(@PathVariable String apellido) {
+        return profesorService.buscarPorApellido(apellido);
+    }
+
     // POST /profesores
     // ✅ Solo ADMIN puede crear profesores
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping
-    public ResponseEntity<Profesor> crear(@Valid @RequestBody Profesor profesor) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(profesorService.guardarProfesor(profesor));
+    public ResponseEntity<?> crearProfesor(@Valid @RequestBody Profesor profesor) {
+        try {
+            Profesor creado = profesorService.guardarProfesor(profesor);
+            return ResponseEntity.status(HttpStatus.CREATED).body(creado);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        }
     }
 
     // PUT /profesores/{id}

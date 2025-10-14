@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MateriaService, Materia, Profesor } from '../services/materia.service';
-import { AuthService } from '../services/auth.service'; // servicio para manejar roles
+import { MateriaService, Materia } from '../services/materia.service';
+import { AuthService } from '../services/auth.service';
+import { ProfesorService } from '../services/profesor.service'; // 👈 nuevo servicio para traer profesores
+import { Profesor } from '../model/profesor.model';
 
 @Component({
   selector: 'app-materia-list',
@@ -15,13 +17,22 @@ export class Materias {
   materias: Materia[] = [];
   materia: Partial<Materia> = {};
   busquedaNombre: string = '';
-  profesorIdInput: number | null = null;
-  editando: Materia | null = null; // <-- para saber cuál fila está en edición
+  editando: Materia | null = null; // para saber cuál fila está en edición
 
-  constructor(private materiaService: MateriaService, private authService: AuthService) { } // para saber el rol
+  profesores: Profesor[] = []; // lista de profesores disponibles
+  profesorSeleccionadoNuevo: number | null = null; // para el alta
+  editandoProfesorId: number | null = null;       // para edición
+
+
+  constructor(
+    private materiaService: MateriaService,
+    private profesorService: ProfesorService, // inyectamos el servicio de profesores
+    private authService: AuthService
+  ) { }
 
   ngOnInit() {
     this.cargarMaterias();
+    this.cargarProfesores(); // cargamos profesores al iniciar
   }
 
   // --- Rol check ---
@@ -33,31 +44,80 @@ export class Materias {
     this.materiaService.getMaterias().subscribe((data) => (this.materias = data));
   }
 
-  agregarMateria() {
-    if (!this.isAdmin()) return;
-    if (this.profesorIdInput) {
-      this.materia.profesor = { id: this.profesorIdInput } as Profesor;
-    }
-    this.materiaService.crearMateria(this.materia).subscribe(() => this.cargarMaterias());
-    this.resetForm();
+  cargarProfesores() {
+    this.profesorService.getProfesores().subscribe((data) => (this.profesores = data));
   }
 
-  modificarMateria() {
-    if (!this.isAdmin() || !this.materia.id) return;
-    if (this.materia.id) {
-      if (this.profesorIdInput) {
-        this.materia.profesor = { id: this.profesorIdInput } as Profesor;
-      }
-      this.materiaService
-        .actualizarMateria(this.materia.id, this.materia)
-        .subscribe(() => this.cargarMaterias());
-      this.resetForm();
+  agregarMateria() {
+    if (!this.isAdmin()) return;
+    if (this.profesorSeleccionadoNuevo) {
+      this.materia.profesor = { id: this.profesorSeleccionadoNuevo } as Profesor;
     }
+
+    this.materiaService.crearMateria(this.materia).subscribe({
+      next: () => {
+        this.cargarMaterias();
+        this.resetForm();
+      },
+      error: (err) => {
+        if (err.error && err.error.error) {
+          alert(err.error.error); // muestra el mensaje del backend
+        } else {
+          alert("Error al crear la materia");
+        }
+        console.error(err);
+      }
+    });
+  }
+
+  // modificarMateria() {
+  //   if (!this.isAdmin() || !this.editando?.id) return;
+
+  //   if (this.editandoProfesorId) {
+  //     this.editando.profesor = { id: this.editandoProfesorId } as Profesor;
+  //   }
+
+  //   this.materiaService.actualizarMateria(this.editando.id, this.editando).subscribe({
+  //     next: () => {
+  //       this.cargarMaterias();
+  //       this.resetForm();
+  //     },
+  //     error: (err) => {
+  //       if (err.status === 400 && err.error) {
+  //         const mensajes = Object.values(err.error).join('\n');
+  //         alert(mensajes);
+  //       } else {
+  //         alert("Error inesperado al actualizar la materia");
+  //       }
+  //     }
+  //   });
+  // }
+
+  guardarEdicion() {
+    if (!this.isAdmin() || !this.editando?.id) return;
+    if (this.editandoProfesorId) {
+      this.editando.profesor = { id: this.editandoProfesorId } as Profesor;
+    }
+
+    this.materiaService.actualizarMateria(this.editando.id, this.editando).subscribe({
+      next: () => {
+        this.cargarMaterias();
+        this.editando = null;
+        this.editandoProfesorId = null;
+      },
+      error: (err) => {
+        if (err.status === 400 && err.error) {
+          const mensajes = Object.values(err.error).join('\n');
+          alert(mensajes);
+        } else {
+          alert("Error inesperado al actualizar la materia");
+        }
+      }
+    });
   }
 
   buscarMaterias() {
     const nombre = this.busquedaNombre.trim();
-
     if (!nombre) {
       alert("Por favor, ingrese un nombre para buscar la materia.");
       return;
@@ -80,17 +140,15 @@ export class Materias {
 
   eliminarMateria(id: number) {
     if (!this.isAdmin()) return;
-    // Pregunta de confirmación antes de eliminar
     const confirmado = confirm("¿Estás seguro que querés eliminar esta materia?");
-    if (!confirmado) return; // si el usuario presiona 'Cancelar', no hace nada
+    if (!confirmado) return;
 
     this.materiaService.eliminarMateria(id).subscribe({
       next: () => {
-        // Si hay un término de búsqueda, recargamos las materias filtradas
         if (this.busquedaNombre.trim()) {
-          this.buscarMaterias(); // método que filtra por nombre
+          this.buscarMaterias();
         } else {
-          this.cargarMaterias(); // si no, recargamos la lista completa
+          this.cargarMaterias();
         }
       },
       error: (err) => {
@@ -103,34 +161,17 @@ export class Materias {
   // ----- edición en tabla -----
   activarEdicion(m: Materia) {
     if (!this.isAdmin()) return;
-    this.editando = { ...m }; // copiamos el objeto para no romper la lista
-  }
-
-  guardarEdicion() {
-    if (!this.isAdmin() || !this.editando?.id) return;
-    this.materiaService.actualizarMateria(this.editando.id, this.editando).subscribe({
-      next: () => {
-        this.cargarMaterias();
-        this.editando = null;
-      },
-      error: (err) => {
-        // Verificamos si vienen mensajes de validación
-        if (err.status === 400 && err.error) {
-          const mensajes = Object.values(err.error).join('\n');
-          alert(mensajes); // muestra los mensajes de validación
-        } else {
-          alert("Error inesperado al crear materia"); // Para cualquier otro error (ej: servidor caído, error inesperado)
-        }
-      }
-    });
+    this.editando = { ...m };
+    this.editandoProfesorId = m.profesor?.id || null; // preseleccionar en el menú
   }
 
   cancelarEdicion() {
     this.editando = null;
+    this.editandoProfesorId = null;
   }
 
   resetForm() {
     this.materia = {};
-    this.profesorIdInput = null;
+    this.editandoProfesorId = null;
   }
 }

@@ -3,7 +3,7 @@
 <!-- Formulario de alta / edición -->
 <div class="form-container" *ngIf="isAdmin()">
   <form class="form-materia">
-    <div class="form-group" x>
+    <div class="form-group">
       <label for="nombre">Nombre de la Materia:</label>
       <input
         id="nombre"
@@ -16,27 +16,23 @@
     </div>
 
     <div class="form-group" *ngIf="isAdmin()">
-      <label for="profesorId">ID Profesor:</label>
-      <input
-        id="profesorId"
-        type="number"
-        placeholder="Ingrese ID del profesor"
-        [(ngModel)]="profesorIdInput"
-        name="profesorId"
-      />
+      <label for="profesor">Profesor:</label>
+      <select
+        id="profesor"
+        [(ngModel)]="profesorSeleccionadoNuevo"
+        name="profesorNuevo"
+        required
+      >
+        <option [ngValue]="null" disabled selected>
+          Seleccione un profesor
+        </option>
+        <option *ngFor="let p of profesores" [value]="p.id">
+          {{ p.nombre }} {{ p.apellido }}
+        </option>
+      </select>
     </div>
 
     <div class="form-buttons" *ngIf="isAdmin()">
-      <!-- Si hay id → mostramos botón de actualizar -->
-      <button
-        *ngIf="materia.id"
-        type="button"
-        class="btn-modificar"
-        (click)="modificarMateria()"
-      >
-        🔄 Modificar
-      </button>
-
       <!-- Si no hay id → mostramos botón de agregar -->
       <button
         *ngIf="!materia.id"
@@ -72,56 +68,71 @@
 
 <!-- Lista de materias -->
 <div class="lista-materias">
-  <h3>Materias existentes:</h3>
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Nombre</th>
-        <th>Nombre Profesor</th>
-        <th>ID Profesor</th>
-        <th *ngIf="isAdmin()">Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let m of materias">
-        <td>{{ m.id }}</td>
+  <h3>Lista de Materias:</h3>
+  <div class="tabla-container">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Profesor a Cargo</th>
+          <th *ngIf="isAdmin()">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let m of materias">
+          <td>{{ m.id }}</td>
 
-        <!-- Edición en línea solo para ADMIN -->
-        <ng-container *ngIf="editando?.id === m.id && isAdmin(); else verFila">
-          <td><input [(ngModel)]="editando!.nombre" /></td>
-          <td *ngIf="m.profesor">
-            {{ m.profesor.nombre }} {{ m.profesor.apellido }}
-          </td>
-          <td><input type="number" [(ngModel)]="editando!.profesor!.id" /></td>
-          <td>
-            <button class="btn-guardar" (click)="guardarEdicion()">
-              💾 Guardar
-            </button>
-            <button class="btn-cancelar" (click)="cancelarEdicion()">
-              ❌ Cancelar
-            </button>
-          </td>
-        </ng-container>
+          <!-- Edición en línea solo para ADMIN -->
+          <ng-container
+            *ngIf="editando?.id === m.id && isAdmin(); else verFila"
+          >
+            <td>
+              <input class="nombre-materia" [(ngModel)]="editando!.nombre" />
+            </td>
+            <td>
+              <div class="form-group" *ngIf="isAdmin()">
+                <label for="profesor"></label>
+                <select
+                  class="edicion-profesor"
+                  id="profesor"
+                  [(ngModel)]="editandoProfesorId"
+                  name="profesorEdicion"
+                  required
+                >
+                  <option [ngValue]="null" disabled selected>
+                    Seleccione un profesor
+                  </option>
+                  <option *ngFor="let p of profesores" [value]="p.id">
+                    {{ p.nombre }} {{ p.apellido }}
+                  </option>
+                </select>
+              </div>
+            </td>
+            <td class="acciones">
+              <button class="btn-guardar" (click)="guardarEdicion()">💾</button>
+              <button class="btn-cancelar" (click)="cancelarEdicion()">
+                ❌
+              </button>
+            </td>
+          </ng-container>
 
-        <!-- Si NO está en edición -->
-        <ng-template #verFila>
-          <td>{{ m.nombre }}</td>
-          <td *ngIf="m.profesor">
-            {{ m.profesor.nombre }} {{ m.profesor.apellido }}
-          </td>
-          <td>{{ m.profesor?.id || "—" }}</td>
-          <td *ngIf="!m.profesor">Sin profesor</td>
-          <td *ngIf="isAdmin()">
-            <button class="btn-editar" (click)="activarEdicion(m)">
-              ✏️ Editar
-            </button>
-            <button class="btn-eliminar" (click)="eliminarMateria(m.id)">
-              🗑️ Eliminar
-            </button>
-          </td>
-        </ng-template>
-      </tr>
-    </tbody>
-  </table>
+          <!-- Si NO está en edición -->
+          <ng-template #verFila>
+            <td>{{ m.nombre }}</td>
+            <td *ngIf="m.profesor">
+              {{ m.profesor.nombre }} {{ m.profesor.apellido }}
+            </td>
+            <td *ngIf="!m.profesor">Sin profesor</td>
+            <td *ngIf="isAdmin()" class="acciones">
+              <button class="btn-editar" (click)="activarEdicion(m)">✏️</button>
+              <button class="btn-eliminar" (click)="eliminarMateria(m.id)">
+                🗑️
+              </button>
+            </td>
+          </ng-template>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>

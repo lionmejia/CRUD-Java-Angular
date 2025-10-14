@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { Profesor } from '../model/profesor.model';
 
-export interface Profesor {
-    id?: number;
-    nombre?: string;
-    apellido?: string;
-    email?: string;
-}
+// export interface Profesor {
+//     id?: number;
+//     nombre?: string;
+//     apellido?: string;
+//     email?: string;
+// }
 
 @Injectable({
     providedIn: 'root'
@@ -23,6 +24,11 @@ export class ProfesorService {
 
     getProfesor(id: number): Observable<Profesor> {
         return this.http.get<Profesor>(`${this.apiUrl}/${id}`);
+    }
+
+    // Buscar profesores por apellido (usando PathVariable)
+    buscarPorApellido(apellido: string): Observable<Profesor[]> {
+        return this.http.get<Profesor[]>(`${this.apiUrl}/apellido/${apellido}`);
     }
 
     crearProfesor(profesor: Profesor): Observable<Profesor> {

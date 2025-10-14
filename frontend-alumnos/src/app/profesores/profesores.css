@@ -23,17 +23,32 @@ h2 {
 }
 
 .form-alta button {
-  background-color: #27ae60;
-  color: white;
   border: none;
   padding: 8px 15px;
   border-radius: 6px;
   cursor: pointer;
   transition: 0.2s;
+  font-size: 14px;
 }
 
-.form-alta button:hover {
+/* Botón agregar */
+.form-alta button[type="submit"] {
+  background-color: #27ae60;
+  color: white;
+}
+
+.form-alta button[type="submit"]:hover {
   background-color: #219150;
+}
+
+/* Botón cancelar */
+.btn-cancelar {
+  background-color: #7f8c8d;
+  color: white;
+}
+
+.btn-cancelar:hover {
+  background-color: #626567;
 }
 
 /* ======= Buscador ======= */
@@ -52,7 +67,6 @@ h2 {
 }
 
 .buscador button {
-  background-color: #2980b9;
   color: white;
   border: none;
   padding: 8px 12px;
@@ -61,8 +75,21 @@ h2 {
   transition: 0.2s;
 }
 
-.buscador button:hover {
+.buscador button:not(.btn-reset) {
+  background-color: #2980b9;
+}
+
+.buscador button:not(.btn-reset):hover {
   background-color: #21618c;
+}
+
+.btn-reset {
+  background: #7f8c8d;
+  color: white;
+}
+
+.btn-reset:hover {
+  background: #626567;
 }
 
 /* ======= Mensajes ======= */
@@ -104,10 +131,6 @@ p[style*="color: gray"] {
   background-color: #f9f9f9;
 }
 
-.tabla-profesores tr:hover {
-  background-color: #ecf0f1;
-}
-
 /* ======= Botones de acciones ======= */
 .tabla-profesores button {
   margin: 2px;
@@ -120,47 +143,87 @@ p[style*="color: gray"] {
 }
 
 /* Botón editar */
-.tabla-profesores button:nth-child(1) {
-  background-color: #f39c12;
+.tabla-profesores button.edit {
+  background-color: #d6ce9e;
   color: white;
 }
 
-.tabla-profesores button:nth-child(1):hover {
-  background-color: #d68910;
+.tabla-profesores button.edit:hover {
+  background-color: #d6c66b;
 }
 
 /* Botón eliminar */
-.tabla-profesores button:nth-child(2) {
+.tabla-profesores button.delete {
   background-color: #e74c3c;
   color: white;
 }
 
-.tabla-profesores button:nth-child(2):hover {
+.tabla-profesores button.delete:hover {
   background-color: #c0392b;
 }
 
 /* Botón guardar */
-.tabla-profesores button:has(> span:contains("💾")) {
+.tabla-profesores button.save {
   background-color: #27ae60;
   color: white;
 }
 
-.tabla-profesores button:has(> span:contains("💾")):hover {
+.tabla-profesores button.save:hover {
   background-color: #219150;
 }
 
-/* Botón cancelar */
-.tabla-profesores button:has(> span:contains("❌")) {
+/* Botón cancelar en tabla */
+.tabla-profesores button.cancel {
   background-color: #7f8c8d;
   color: white;
 }
 
-.tabla-profesores button:has(> span:contains("❌")):hover {
-  background-color: #626e70;
+.tabla-profesores button.cancel:hover {
+  background-color: #626567;
 }
 
 .error-msg {
   color: red;
   font-weight: bold;
   margin-top: 8px;
+}
+
+/* ======= Contenedor con scroll dinámico ======= */
+.tabla-container {
+  max-height: 80vh; /* hasta el 80% de la altura visible */
+  overflow-y: auto; /* solo aparece scroll si se pasa de ese límite */
+  overflow-x: auto; /* scroll horizontal si las columnas son muchas */
+  margin: 0 auto;
+  width: 95%;
+  border-radius: 6px;
+}
+
+.tabla-container h3 {
+  text-align: center;
+}
+
+/* ======= Tabla ======= */
+.tabla-profesores {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-profesores th,
+.tabla-profesores td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.tabla-profesores th {
+  background-color: #34495e;
+  color: white;
+  position: sticky;
+  top: 0; /* cabecera fija */
+  z-index: 2;
+}
+
+.tabla-profesores tr:nth-child(even) {
+  background-color: #f9f9f9;
 }

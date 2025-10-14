@@ -25,6 +25,10 @@ public class MateriaService {
 
     // Método que guarda una nueva materia o actualiza una existente
     public Materia guardarMateria(Materia materia) {
+        Optional<Materia> existente = materiaRepository.findByNombre(materia.getNombre());
+        if (existente.isPresent()) {
+            throw new RuntimeException("Ya existe una materia con el nombre: " + materia.getNombre());
+        }
         return materiaRepository.save(materia);
     }
 
@@ -39,7 +43,7 @@ public class MateriaService {
 
     // Método que busca materias por su nombre
     public List<Materia> buscarPorNombre(String nombre) {
-        return materiaRepository.findByNombre(nombre);
+        return materiaRepository.findByNombreContainingIgnoreCase(nombre);
     }
 
     public long countMaterias() {

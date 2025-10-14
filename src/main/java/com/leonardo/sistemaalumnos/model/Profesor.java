@@ -1,17 +1,17 @@
 package com.leonardo.sistemaalumnos.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
-
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Email;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Table(name = "profesor", uniqueConstraints = {
+        @UniqueConstraint(columnNames = { "nombre", "apellido", "email" })
+})
 public class Profesor {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

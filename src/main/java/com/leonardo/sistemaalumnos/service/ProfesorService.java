@@ -24,10 +24,30 @@ public class ProfesorService {
         return profesorRepository.findById(id);
     }
 
+    // Método para buscar un profesor por nombre
+    public List<Profesor> buscarPorApellido(String apellido) {
+        return profesorRepository.findByApellido(apellido);
+    }
+
     // Método para guardar (crear o actualizar) un profesor
     public Profesor guardarProfesor(Profesor profesor) {
+        if (profesorRepository.existsByNombreAndApellidoAndEmail(
+                profesor.getNombre(), profesor.getApellido(), profesor.getEmail())) {
+            throw new RuntimeException("Ya existe un profesor con esos datos");
+        }
         return profesorRepository.save(profesor);
     }
+
+    // public Profesor guardarProfesor(Profesor profesor) {
+    // Optional<Profesor> existente =
+    // profesorRepository.findByAtributos(profesor.getNombre(),
+    // profesor.getApellido(),
+    // profesor.getEmail());
+    // if (existente.isPresent()) {
+    // throw new RuntimeException("Ya existe un profesor con estos datos");
+    // }
+    // return profesorRepository.save(profesor);
+    // }
 
     // Método para eliminar un profesor
     public void eliminarProfesor(Integer id) {

@@ -13,6 +13,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/materias")
@@ -43,9 +44,14 @@ public class MateriaController {
     // Crear nueva materia (solo ADMIN)
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping
-    public ResponseEntity<MateriaDTO> crear(@Valid @RequestBody Materia materia) {
-        Materia guardada = materiaService.guardarMateria(materia);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new MateriaDTO(guardada));
+    public ResponseEntity<?> crearMateria(@Valid @RequestBody Materia materia) {
+        try {
+            Materia creada = materiaService.guardarMateria(materia);
+            return ResponseEntity.status(HttpStatus.CREATED).body(creada);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
+        }
     }
 
     // Actualizar materia (solo ADMIN)
@@ -84,5 +90,4 @@ public class MateriaController {
         long total = materiaService.countMaterias();
         return ResponseEntity.ok(total);
     }
-
 }

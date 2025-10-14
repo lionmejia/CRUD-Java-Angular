@@ -24,18 +24,21 @@
     required
   />
   <button type="submit">➕ Agregar</button>
+  <button type="button" class="btn-cancelar" (click)="resetForm()">
+    Cancelar
+  </button>
 </form>
 
 <!-- Buscador por ID (disponible para todos los roles) -->
 <div class="buscador">
   <input
-    type="number"
-    [(ngModel)]="idBusqueda"
-    placeholder="Buscar profesor por ID"
+    type="text"
+    [(ngModel)]="busquedaApellido"
+    placeholder="Buscar profesor por apellido"
   />
-  <button (click)="buscarProfesorPorId()">🔍 Buscar</button>
-  <button *ngIf="profesorBuscado || mensajeError" (click)="cancelarBusqueda()">
-    ❌ Cancelar
+  <button (click)="buscarProfesor()">🔍 Buscar</button>
+  <button type="button" class="btn-reset" (click)="cargarProfesores()">
+    ↺ Reset
   </button>
 </div>
 
@@ -45,97 +48,123 @@
 <hr />
 
 <!-- Tabla de profesores -->
-<table class="tabla-profesores">
-  <thead>
-    <tr>
-      <th>Id</th>
-      <th>Nombre</th>
-      <th>Apellido</th>
-      <th>Email</th>
-      <!-- Columna de Acciones solo para ADMIN -->
-      <th *ngIf="isAdmin()">Acciones</th>
-    </tr>
-  </thead>
-  <tbody>
-    <!-- Caso 1: mostrar solo el buscado -->
-    <tr *ngIf="profesorBuscado">
-      <ng-container
-        *ngIf="editando?.id !== profesorBuscado.id; else edicionBuscado"
-      >
-        <td>{{ profesorBuscado.id }}</td>
-        <td>{{ profesorBuscado.nombre }}</td>
-        <td>{{ profesorBuscado.apellido }}</td>
-        <td>{{ profesorBuscado.email }}</td>
-        <td *ngIf="isAdmin()">
-          <button (click)="editarProfesor(profesorBuscado)">✏️ Editar</button>
-          <button (click)="eliminarProfesor(profesorBuscado.id!)">
-            🗑️ Eliminar
-          </button>
-        </td>
-      </ng-container>
-
-      <!-- Vista edición cuando estamos en modo editando -->
-      <ng-template #edicionBuscado>
-        <td>{{ profesorBuscado.id }}</td>
-        <td>
-          <input [(ngModel)]="editando!.nombre" name="editNombreBuscado" />
-        </td>
-        <td>
-          <input [(ngModel)]="editando!.apellido" name="editApellidoBuscado" />
-        </td>
-        <td>
-          <input [(ngModel)]="editando!.email" name="editEmailBuscado" />
-        </td>
-        <td *ngIf="isAdmin()">
-          <button (click)="guardarEdicion()">💾 Guardar</button>
-          <button (click)="cancelarEdicion()">❌ Cancelar</button>
-        </td>
-      </ng-template>
-    </tr>
-
-    <!-- Caso 2: mostrar lista completa si no hay búsqueda -->
-    <ng-container *ngIf="!profesorBuscado">
-      <tr *ngFor="let profesor of profesores">
-        <ng-container *ngIf="editando?.id !== profesor.id; else edicion">
-          <td>{{ profesor.id }}</td>
-          <td>{{ profesor.nombre }}</td>
-          <td>{{ profesor.apellido }}</td>
-          <td>{{ profesor.email }}</td>
+<div class="tabla-container">
+  <h3>Lista de Profesores:</h3>
+  <table class="tabla-profesores">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Nombre</th>
+        <th>Apellido</th>
+        <th>Email</th>
+        <!-- Columna de Acciones solo para ADMIN -->
+        <th *ngIf="isAdmin()">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Caso 1: mostrar solo el buscado -->
+      <tr *ngIf="profesorBuscado">
+        <ng-container
+          *ngIf="editando?.id !== profesorBuscado.id; else edicionBuscado"
+        >
+          <td>{{ profesorBuscado.id }}</td>
+          <td>{{ profesorBuscado.nombre }}</td>
+          <td>{{ profesorBuscado.apellido }}</td>
+          <td>{{ profesorBuscado.email }}</td>
           <td *ngIf="isAdmin()">
-            <button (click)="editarProfesor(profesor)">✏️ Editar</button>
-            <button (click)="eliminarProfesor(profesor.id!)">
+            <button
+              *ngIf="profesorBuscado"
+              (click)="
+                editarProfesor({
+                  id: profesorBuscado.id!,
+                  nombre: profesorBuscado.nombre || '',
+                  apellido: profesorBuscado.apellido || '',
+                  email: profesorBuscado.email || ''
+                })
+              "
+            >
+              ✏️ Editar
+            </button>
+            <button class="delete" (click)="eliminarProfesor(profesor.id!)">
               🗑️ Eliminar
             </button>
           </td>
         </ng-container>
 
-        <!-- Vista edición -->
-        <ng-template #edicion>
-          <td>{{ profesor.id }}</td>
+        <!-- Vista edición cuando estamos en modo editando -->
+        <ng-template #edicionBuscado>
+          <td>{{ profesorBuscado.id }}</td>
           <td>
-            <input
-              [(ngModel)]="editando!.nombre"
-              name="editNombre{{ profesor.id }}"
-            />
+            <input [(ngModel)]="editando!.nombre" name="editNombreBuscado" />
           </td>
           <td>
             <input
               [(ngModel)]="editando!.apellido"
-              name="editApellido{{ profesor.id }}"
+              name="editApellidoBuscado"
             />
           </td>
           <td>
-            <input
-              [(ngModel)]="editando!.email"
-              name="editEmail{{ profesor.id }}"
-            />
+            <input [(ngModel)]="editando!.email" name="editEmailBuscado" />
           </td>
           <td *ngIf="isAdmin()">
-            <button (click)="guardarEdicion()">💾 Guardar</button>
-            <button (click)="cancelarEdicion()">❌ Cancelar</button>
+            <button class="save" (click)="guardarEdicion()">💾 Guardar</button>
+            <button class="cancel" (click)="cancelarEdicion()">
+              ❌ Cancelar
+            </button>
           </td>
         </ng-template>
       </tr>
-    </ng-container>
-  </tbody>
-</table>
+
+      <!-- Caso 2: mostrar lista completa si no hay búsqueda -->
+      <ng-container *ngIf="!profesorBuscado">
+        <tr *ngFor="let profesor of profesores">
+          <ng-container *ngIf="editando?.id !== profesor.id; else edicion">
+            <td>{{ profesor.id }}</td>
+            <td>{{ profesor.nombre }}</td>
+            <td>{{ profesor.apellido }}</td>
+            <td>{{ profesor.email }}</td>
+            <td *ngIf="isAdmin()">
+              <button class="edit" (click)="editarProfesor(profesor)">
+                ✏️
+              </button>
+              <button class="delete" (click)="eliminarProfesor(profesor.id!)">
+                🗑️
+              </button>
+            </td>
+          </ng-container>
+
+          <!-- Vista edición -->
+          <ng-template #edicion>
+            <td>{{ profesor.id }}</td>
+            <td>
+              <input
+                [(ngModel)]="editando!.nombre"
+                name="editNombre{{ profesor.id }}"
+              />
+            </td>
+            <td>
+              <input
+                [(ngModel)]="editando!.apellido"
+                name="editApellido{{ profesor.id }}"
+              />
+            </td>
+            <td>
+              <input
+                [(ngModel)]="editando!.email"
+                name="editEmail{{ profesor.id }}"
+              />
+            </td>
+            <td *ngIf="isAdmin()">
+              <button class="save" (click)="guardarEdicion()">
+                💾 Guardar
+              </button>
+              <button class="cancel" (click)="cancelarEdicion()">
+                ❌ Cancelar
+              </button>
+            </td>
+          </ng-template>
+        </tr>
+      </ng-container>
+    </tbody>
+  </table>
+</div>

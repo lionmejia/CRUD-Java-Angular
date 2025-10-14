@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Profesor, ProfesorService } from '../services/profesor.service';
+import { Profesor } from '../model/profesor.model';
+import { ProfesorService } from '../services/profesor.service';
 
 @Component({
   selector: 'app-profesores',
@@ -12,12 +13,15 @@ import { Profesor, ProfesorService } from '../services/profesor.service';
 })
 export class Profesores implements OnInit {
   profesores: Profesor[] = [];        // Lista de profesores
+  profesor: Partial<Profesor> = {};
   nuevoProfesor: Profesor = { nombre: '', apellido: '', email: '' }; // Formulario de alta
-  editando: Profesor | null = null;   // Guarda el profesor en edición
-  profesorBuscado: Profesor | null = null; // Resultado de búsqueda
-  idBusqueda: number | null = null;   // ID ingresado para búsqueda
+  editando: Partial<Profesor> | null = null;
+  profesorBuscado: Partial<Profesor> | null = null;
+  editandoProfesorId: number | null = null;       // para edición
+
   enBusqueda: boolean = false;        // Flag para saber si estamos mostrando búsqueda
   mensajeError: string | null = null;
+  busquedaApellido: string = '';
 
   constructor(private profesorService: ProfesorService) { }
 
@@ -96,10 +100,20 @@ export class Profesores implements OnInit {
   guardarEdicion() {
     if (!this.isAdmin() || !this.editando?.id) return;
 
-    this.profesorService.actualizarProfesor(this.editando.id, this.editando).subscribe({
+    // Validamos que todos los campos obligatorios estén definidos
+    const { id, nombre, apellido, email } = this.editando;
+    if (!nombre || !apellido || !email) {
+      alert("Todos los campos son obligatorios para guardar la edición.");
+      return;
+    }
+
+    // Creamos un objeto Profesor completo
+    const profesorCompleto: Profesor = { id, nombre, apellido, email };
+
+    this.profesorService.actualizarProfesor(id, profesorCompleto).subscribe({
       next: () => {
         if (this.enBusqueda) {
-          this.profesorBuscado = { ...this.editando }; // actualizo solo el buscado
+          this.profesorBuscado = { ...profesorCompleto }; // actualizo solo el buscado
         } else {
           this.cargarProfesores(); // recargo lista completa
         }
@@ -111,38 +125,63 @@ export class Profesores implements OnInit {
           const mensajes = Object.values(err.error).join('\n');
           alert(mensajes); // muestra los mensajes de validación
         } else {
-          alert("Error inesperado al crear alumno"); // Para cualquier otro error (ej: servidor caído, error inesperado)
+          alert("Error inesperado al actualizar profesor"); // mensaje genérico
         }
       }
     });
   }
+
 
   // 🔹 Cancelar edición
   cancelarEdicion() {
     this.editando = null;
   }
 
-  // 🔹 Buscar profesor por id
-  buscarProfesorPorId() {
-    if (this.idBusqueda == null || this.idBusqueda <= 0) {
-      this.mensajeError = "Debes ingresar un número de ID válido.";
-      this.profesorBuscado = null;
-      return; // salimos sin llamar al backend
+  // // 🔹 Buscar profesor por id
+  // buscarProfesorPorId() {
+  //   if (this.idBusqueda == null || this.idBusqueda <= 0) {
+  //     this.mensajeError = "Debes ingresar un número de ID válido.";
+  //     this.profesorBuscado = null;
+  //     return; // salimos sin llamar al backend
+  //   }
+
+  //   this.enBusqueda = true;
+  //   this.profesorService.getProfesor(this.idBusqueda).subscribe({
+  //     next: (data) => {
+  //       this.profesorBuscado = data;
+  //       this.mensajeError = null;   // limpiar error si lo encontró
+  //     },
+  //     error: (err) => {
+  //       if (err.status === 404) {
+  //         this.mensajeError = "No se encontró el profesor con id " + this.idBusqueda;
+  //       } else {
+  //         this.mensajeError = "Error inesperado al buscar profesor.";
+  //       }
+  //       this.profesorBuscado = null;
+  //     }
+  //   });
+  // }
+
+  // Método para buscar profesores por apeliido
+  buscarProfesor() {
+    const apellido = this.busquedaApellido.trim();
+
+    if (!apellido) {
+      alert("Por favor, ingrese un apellido para buscar la materia.");
+      return;
     }
 
-    this.enBusqueda = true;
-    this.profesorService.getProfesor(this.idBusqueda).subscribe({
+    this.profesorService.buscarPorApellido(apellido).subscribe({
       next: (data) => {
-        this.profesorBuscado = data;
-        this.mensajeError = null;   // limpiar error si lo encontró
+        if (data.length === 0) {
+          alert(`No se encontró el profesor con el apellido "${apellido}".`);
+        } else {
+          this.profesores = data;
+        }
       },
       error: (err) => {
-        if (err.status === 404) {
-          this.mensajeError = "No se encontró el profesor con id " + this.idBusqueda;
-        } else {
-          this.mensajeError = "Error inesperado al buscar profesor.";
-        }
-        this.profesorBuscado = null;
+        console.error(err);
+        alert("Ocurrió un error al buscar el profesor.");
       }
     });
   }
@@ -150,10 +189,13 @@ export class Profesores implements OnInit {
   // 🔹 Cancelar búsqueda y volver a la lista completa
   cancelarBusqueda() {
     this.profesorBuscado = null;
-    this.idBusqueda = null;
     this.enBusqueda = false;
     this.editando = null;
     this.mensajeError = null;
     this.cargarProfesores();
+  }
+
+  resetForm() {
+    this.nuevoProfesor = { nombre: '', apellido: '', email: '' };
   }
 }

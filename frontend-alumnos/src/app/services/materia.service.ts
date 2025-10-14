@@ -1,14 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
-
-export interface Profesor {
-    id: number;
-    nombre: string;
-    apellido: string;
-    email: string;
-}
+import { Profesor } from '../model/profesor.model';
 
 export interface Materia {
     id: number;

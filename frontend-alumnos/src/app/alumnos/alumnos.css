@@ -1,170 +1,209 @@
 /* Contenedor general */
 .container {
-  max-width: 900px;
-  margin: 20px auto;
-  text-align: center;
-  font-family: Arial, sans-serif;
+  max-width: 800px; /* limita el ancho máximo del contenido */
+  margin: auto; /* centra horizontalmente y agrega margen vertical */
+  text-align: center; /* centra el texto dentro del contenedor */
+  font-family: Arial, sans-serif; /* fuente general del contenido */
 }
 
-/* Título */
-h2 {
-  margin-bottom: 15px;
-  color: #333;
-}
-
-.acciones-titulo {
-  margin-bottom: 15px;
-  font-weight: bold;
+.container-botones {
+  border: 1px solid #ccc; /* Borde gris sutil */
+  border-radius: 10px; /* Bordes redondeados */
+  padding: 20px; /* Espaciado interno */
+  margin: 20px auto; /* Separación con respecto al resto del contenido */
+  max-width: 600px; /* Ancho máximo del cuadro */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); /* Sombra suave para dar relieve */
+  text-align: center; /* Centra el contenido */
 }
 
 /* Tabla */
-.acciones-tabla {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-.acciones-tabla h2 {
-  margin-bottom: 10px;
-}
-
 .acciones-tabla button {
-  margin: 0 5px;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
+  margin: 5px; /* separa los botones horizontalmente */
+  padding: 6px 12px; /* relleno interno para tamaño cómodo */
+  border: none; /* elimina el borde por defecto */
+  border-radius: 4px; /* esquinas redondeadas */
+  cursor: pointer; /* cambia el cursor a “mano” al pasar por encima */
+}
+
+.tabla-alumnos-container {
+  max-height: 600px; /* alto máximo antes de que aparezca scroll */
+  overflow-y: auto; /* permite desplazamiento vertical */
+  overflow-x: hidden; /* oculta el scroll horizontal */
+  border-radius: 8px; /* esquinas redondeadas del contenedor */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* sombra suave para destacar */
 }
 
 .tabla-alumnos {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
+  width: 100%; /* ocupa todo el ancho disponible */
+  border-collapse: collapse; /* une los bordes de las celdas */
 }
 
-.tabla-alumnos thead {
-  background-color: #007bff;
-  color: white;
+/* 🔹 Fijar encabezado (thead) al hacer scroll */
+.tabla-alumnos thead th {
+  position: sticky; /* fija el encabezado al desplazarse */
+  top: 0; /* posición pegada al borde superior */
+  background-color: #34495e; /* color de fondo del encabezado */
+  color: white; /* texto blanco */
+  z-index: 2; /* asegura que quede por encima de las filas */
 }
 
 .tabla-alumnos th,
 .tabla-alumnos td {
-  border: 1px solid #ddd;
-  padding: 10px;
-  text-align: center;
+  border: 1px solid #ddd; /* borde gris claro entre celdas */
+  padding: 10px; /* espacio interno dentro de cada celda */
 }
 
-.tabla-alumnos tr:nth-child(even) {
-  background-color: #f9f9f9;
-}
-
-.tabla-alumnos tr:hover {
-  background-color: #f1f1f1;
+.tabla-alumnos tbody tr:hover {
+  background: #fff; /* color de fondo al pasar el cursor */
 }
 
 /* Botones de acciones */
 .acciones-botones {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
+  display: flex; /* usa flexbox para organizar los botones */
+  justify-content: center; /* centra los botones horizontalmente */
+  gap: 10px; /* espacio uniforme entre botones */
+  flex-wrap: wrap; /* permite que los botones bajen de línea si no entran */
 }
 
-.btn-warning {
-  background-color: #ffc107;
-  color: #000;
+.btns-primarios {
+  background: #5b91c7; /* color de fondo azul */
+  color: #fff; /* texto blanco */
 }
 
-.btn-danger {
-  background-color: #dc3545;
-  color: #fff;
+.btns-primarios:hover {
+  background: #34495e; /* color más oscuro al pasar el mouse */
 }
 
-.btn-primary {
-  background-color: #007bff;
-  color: #fff;
+.btn-cancelar {
+  background: #dd4655; /* color rojo (botón eliminar o cancelar) */
+  color: #fff; /* texto blanco */
 }
 
-.btn-info {
+.btn-cancelar:hover {
+  background: #ff0019;
+}
+
+.btn-buscar {
+  background: #28a745; /* color verde (guardar o confirmar) */
+  color: #fff; /* texto blanco */
+}
+
+.btn-buscar:hover {
+  background: #27d14f; /* verde más brillante al pasar el cursor */
+}
+
+.btn-guardar {
   background-color: #28a745;
-  color: #fff;
+  border: none;
+  padding: 5px;
+  margin-top: 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  -webkit-border-radius: 4px;
+  -moz-border-radius: 4px;
+  -ms-border-radius: 4px;
+  -o-border-radius: 4px;
 }
 
-.btn-secondary {
-  background-color: #dc3545;
-  color: #fff;
+.btn-guardar:hover {
+  background: #27d14f;
 }
 
-.btn-success {
+.btn-guardar-cambios {
   background-color: #28a745;
-  color: #fff;
+  border: none;
+  padding: 5px;
+  margin-top: 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  -webkit-border-radius: 4px;
+  -moz-border-radius: 4px;
+  -ms-border-radius: 4px;
+  -o-border-radius: 4px;
+}
+
+.btn-guardar-cambios:hover {
+  background: #27d14f;
 }
 
 /* Estado aprobado / desaprobado */
 .estado-aprobado {
-  background-color: #28a745;
-  color: white;
-  padding: 4px 10px;
-  border-radius: 5px;
-  font-weight: bold;
+  background-color: #28a745; /* fondo verde */
+  color: white; /* texto blanco */
+  padding: 4px 10px; /* espacio interno para mejor legibilidad */
+  border-radius: 5px; /* bordes redondeados */
+  font-weight: bold; /* texto en negrita */
 }
 
 .estado-desaprobado {
-  background-color: #dc3545;
-  color: white;
-  padding: 4px 10px;
-  border-radius: 5px;
-  font-weight: bold;
+  background-color: #dc3545; /* fondo rojo */
+  color: white; /* texto blanco */
+  padding: 4px 10px; /* espacio interno */
+  border-radius: 5px; /* esquinas redondeadas */
+  font-weight: bold; /* texto en negrita */
 }
 
 /* Formularios */
 .form-container {
-  margin: 20px auto;
-  padding: 15px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  max-width: 400px;
-  text-align: left;
+  margin: 15px auto; /* centra horizontalmente el formulario */
+  padding-left: 15px; /* espacio interno izquierdo */
+  padding-right: 15px; /* espacio interno derecho */
+  padding-bottom: 15px; /* espacio interno inferior */
+  border: 1px solid #ddd; /* borde gris claro */
+  border-radius: 6px; /* esquinas redondeadas */
+  max-width: 400px; /* ancho máximo del formulario */
+  text-align: left; /* alinea texto e inputs a la izquierda */
 }
 
 .form-container h3 {
-  margin-bottom: 15px;
-  text-align: center;
+  text-align: center; /* centra el título dentro del formulario */
 }
 
 .form-container label {
-  display: block;
-  margin-top: 10px;
-  font-weight: bold;
+  display: block; /* coloca cada label en una línea separada */
+  margin-top: 10px; /* espacio superior entre campos */
+  font-weight: bold; /* resalta el texto del label */
 }
 
 .form-container input {
-  width: 100%;
-  padding: 6px;
-  margin-top: 5px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  width: 96%; /* ancho casi completo dentro del contenedor */
+  padding: 6px; /* espacio interno para comodidad al escribir */
+  margin-top: 5px; /* separación del label superior */
+  border: 1px solid #ccc; /* borde gris suave */
+  border-radius: 4px; /* esquinas redondeadas */
 }
 
+/* Buscador */
 .busqueda-container {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.busqueda-inline {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  display: flex; /* organiza el buscador e input en fila */
+  gap: 8px; /* separación entre elementos */
+  align-items: center; /* centra verticalmente */
 }
 
 .form-control-input {
-  width: 100px;
-  padding: 5px;
-  text-align: center;
+  width: 100px; /* ancho fijo del campo */
+  padding: 5px; /* relleno interno */
+  text-align: center; /* texto centrado en el input */
 }
 
 .error {
-  color: red;
-  font-weight: bold;
+  color: red; /* color rojo para los mensajes de error */
+  font-weight: bold; /* texto resaltado */
+}
+
+.resultado-busqueda {
+  margin: 15px auto; /* centra horizontalmente el formulario */
+  padding-left: 15px; /* espacio interno izquierdo */
+  border: 1px solid #ddd; /* borde gris claro */
+  border-radius: 6px; /* esquinas redondeadas */
+  max-width: 400px; /* ancho máximo del formulario */
+  text-align: left; /* alinea texto e inputs a la izquierda */
+}
+
+.resultado-busqueda h3 {
+  text-align: center;
+}
+
+.resultado-busqueda span {
+  margin-left: 5px;
 }
